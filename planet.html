@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Planet 地球 — World Explorer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+  :root { --cat-color: var(--c-planet); --cat-color-soft: var(--c-planet-soft); }
+
+  .lang-badge {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .lang-badge.lang-zh { background: var(--c-planet-soft); color: var(--c-planet); }
+  .lang-badge.lang-en { background: var(--c-tech-soft); color: var(--c-tech); }
+
+  .think-box {
+    margin-top: 14px;
+    padding: 13px 15px;
+    border-radius: 12px;
+    background: #FFF6D6;
+    border: 1.5px dashed #D9B53C;
+    font-size: 14px;
+    line-height: 1.65;
+    color: #6B5B0F;
+  }
+  .think-box .think-label { font-weight: 800; margin-right: 2px; }
+
+  .week-hint {
+    color: #C9D2E6;
+    font-size: 13px;
+    margin: -8px 0 18px;
+    line-height: 1.5;
+  }
+
+  .site-footer {
+    max-width: 920px;
+    margin: 8px auto 0;
+    padding: 18px 20px 32px;
+    text-align: center;
+    color: #6E7894;
+    font-size: 12px;
+    line-height: 1.9;
+    border-top: 1px solid rgba(255,255,255,0.1);
+  }
+  .site-footer p { margin: 2px 0; }
+
+  /* ---- Game-specific styles ---- */
+  .game-wrap {
+    background: var(--atlas-card);
+    border-radius: var(--radius-card);
+    padding: 22px;
+  }
+
+  .game-intro { font-size: 14px; color: #5A5A5A; line-height: 1.6; margin-bottom: 16px; }
+
+  .game-progress {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+    font-weight: 800;
+    font-size: 14px;
+    color: var(--cat-color);
+  }
+
+  .progress-track {
+    flex: 1;
+    height: 10px;
+    background: var(--cat-color-soft);
+    border-radius: 999px;
+    margin: 0 12px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--cat-color);
+    width: 0%;
+    transition: width 0.3s ease;
+  }
+
+  .scenario-box {
+    background: var(--cat-color-soft);
+    border-radius: 16px;
+    padding: 20px;
+    font-size: 17px;
+    line-height: 1.7;
+    color: var(--atlas-ink);
+    margin-bottom: 18px;
+    min-height: 90px;
+    display: flex;
+    align-items: center;
+  }
+
+  .choice-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .choice-btn {
+    padding: 14px 10px;
+    border-radius: 14px;
+    border: 2.5px solid var(--cat-color-soft);
+    background: #fff;
+    font-family: var(--font-body);
+    font-weight: 700;
+    font-size: 15px;
+    cursor: pointer;
+    transition: transform 0.1s ease, border-color 0.15s ease;
+  }
+  .choice-btn:hover:not(:disabled) { border-color: var(--cat-color); transform: translateY(-2px); }
+  .choice-btn:focus-visible { outline: 3px solid var(--cat-color); outline-offset: 2px; }
+  .choice-btn:disabled { cursor: default; }
+
+  .choice-btn.correct { background: var(--cat-color); color: #fff; border-color: var(--cat-color); }
+  .choice-btn.wrong { background: #FBE0E2; border-color: var(--c-decision); color: var(--c-decision); }
+
+  .feedback-box {
+    font-size: 14px;
+    line-height: 1.6;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: #F3F3F3;
+    color: #444;
+    margin-bottom: 14px;
+    display: none;
+  }
+  .feedback-box.show { display: block; animation: fadeIn 0.2s ease; }
+
+  .next-btn {
+    width: 100%;
+    padding: 14px;
+    border-radius: 14px;
+    border: none;
+    background: var(--cat-color);
+    color: #fff;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 16px;
+    cursor: pointer;
+    display: none;
+  }
+  .next-btn.show { display: block; }
+  .next-btn:focus-visible { outline: 3px solid var(--atlas-ink); outline-offset: 2px; }
+
+  .result-screen { text-align: center; padding: 12px 0; }
+  .result-screen .stamp-earned {
+    font-size: 64px;
+    margin-bottom: 12px;
+    animation: popIn 0.4s ease;
+  }
+  @keyframes popIn {
+    0% { transform: scale(0.4) rotate(-15deg); opacity: 0; }
+    100% { transform: scale(1) rotate(0deg); opacity: 1; }
+  }
+  .result-screen h3 { font-family: var(--font-display); font-size: 22px; margin: 0 0 6px; color: var(--atlas-ink); }
+  .result-screen p { color: #666; margin: 0 0 18px; }
+  .retry-btn {
+    padding: 12px 22px;
+    border-radius: 999px;
+    border: 2.5px solid var(--cat-color);
+    background: #fff;
+    color: var(--cat-color);
+    font-weight: 800;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+  <div class="sky">
+    <div class="topbar">
+      <a class="back-link" href="index.html">← 回探險地圖</a>
+    </div>
+
+    <div class="cat-header">
+      <span class="icon">🌍</span>
+      <div>
+        <h1>Planet 地球</h1>
+        <p>氣候變遷・熱浪・颱風・地震・海洋塑膠・森林大火</p>
+      </div>
+    </div>
+
+    <div class="tabs" role="tablist">
+      <button class="tab-btn active" id="tabNewsBtn" role="tab" aria-selected="true">📰 本週新聞</button>
+      <button class="tab-btn" id="tabGameBtn" role="tab" aria-selected="false">🎮 遊戲基地</button>
+    </div>
+
+    <p class="week-hint">🗓️ 最後更新：2026-06-29　·　這是這一週收集的新聞，想看哪篇就看哪篇，不用照順序，也不用一次看完！</p>
+
+    <div class="tab-panel active" id="panelNews" role="tabpanel">
+      <div id="newsList">
+        <div class="empty-state"><div class="big">⏳</div>載入新聞中…</div>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="panelGame" role="tabpanel">
+      <div class="game-wrap">
+        <h3 style="font-family:var(--font-display); margin:0 0 6px; color:var(--atlas-ink);">天氣現象大偵探</h3>
+        <p class="game-intro">看看每個描述，猜猜這是颱風、熱浪、地震、森林大火，還是海洋塑膠？題目有時候是中文，有時候是英文，答對越多，拿到的探險家印章越閃亮！</p>
+
+        <div id="gamePlay">
+          <div class="game-progress">
+            <span id="scoreLabel">第 1 / 10 題</span>
+            <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+            <span id="scoreCount">⭐ 0</span>
+          </div>
+
+          <div id="roundLangBadge" style="margin-bottom:8px;"></div>
+          <div class="scenario-box" id="scenarioText"></div>
+
+          <div class="choice-grid" id="choiceGrid"></div>
+
+          <div class="feedback-box" id="feedbackBox"></div>
+
+          <button class="next-btn" id="nextBtn">下一題 →</button>
+        </div>
+
+        <div class="result-screen" id="resultScreen" style="display:none;">
+          <div class="stamp-earned" id="stampEmoji">🏆</div>
+          <h3 id="resultTitle">太棒了，探險家！</h3>
+          <p id="resultDesc"></p>
+          <button class="retry-btn" id="retryBtn">再玩一次</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <p>🗓️ 本週內容發布：2026-06-29</p>
+    <p>🧭 World Explorer · Built by a parent. Made for curious young explorers.</p>
+  </footer>
+
+  <script>
+    /* ---------------- 新聞資料（內嵌，避免本機開啟時的 CORS 問題） ---------------- */
+    /* 之後「更新新聞」時，我會重新產生這個陣列 */
+    const NEWS_PLANET = [
+      {
+        emoji: "🌧️",
+        topic: "氣候變遷",
+        lang: "zh",
+        date: "2026-06-29",
+        title: "台北內湖大雨積水，AI 防洪警報有沒有用？",
+        summary: "台北市內湖區最近因為一場大雨發生嚴重積水，馬路變得像小河一樣，有些店家的東西都泡到水裡，損失不小。台北市長到現場勘查情況，承諾政府會幫忙申請補助，讓受影響的居民能盡快恢復生活。\n\n這次事件也讓大家開始討論一個問題：現在很多城市都用「AI人工智慧」來預測什麼時候會下大雨、什麼地方比較容易積水，事先發出警報讓大家準備。但這次有立法委員提出疑問，質疑這套AI防洪系統到底有沒有真的提早通知大家。如果預警系統不夠準確，大家可能來不及把車子移走、把店裡的東西墊高，損失就會更嚴重。\n\n科技工具要怎麼設計，才能在天氣越來越極端的情況下，真正幫助一座城市提早做好準備？這也是台灣未來要持續面對的課題。",
+        source: "公視新聞網",
+        sourceUrl: "https://news.pts.org.tw/",
+        thinkLabel: "🤔 想一想：",
+        thinkQuestion: "如果由你來設計一個「防洪警報系統」，你會怎麼讓大家更早知道該準備了？用 AI 來預測天氣，跟用人來判斷比起來，各有什麼優點跟缺點？"
+      },
+      {
+        emoji: "🥵",
+        topic: "Heatwave",
+        lang: "en",
+        date: "2026-06-24",
+        title: "Europe Has Its Hottest June Ever Recorded",
+        summary: "This June, parts of Europe had some of the hottest weather ever recorded. In the United Kingdom, the temperature reached almost 36°C, breaking a record that was almost 50 years old. France, Spain, and Italy also broke their own heat records, with some places reaching over 40°C.\n\nThe heat was so strong that some schools closed early, so children could stay home and stay cool. Cities also opened extra water fountains and cooling centers for people to rest in the shade. In some places, the electricity grid had a hard time keeping up, because so many people were using air conditioners at the same time.\n\nScientists say this kind of extreme heat is becoming more common because of climate change. As the planet slowly warms up, heatwaves can start earlier in the year, last longer, and reach higher temperatures than before. Doctors remind everyone that during a heatwave, it is important to drink plenty of water, stay in the shade, and check on family members who might need extra help, like babies and grandparents.",
+        source: "CNN",
+        sourceUrl: "https://www.cnn.com/2026/06/24/weather/live-news/europe-heatwave-temperatures-news",
+        thinkLabel: "🤔 Think about it:",
+        thinkQuestion: "If your school closed early because of extreme heat, what would you choose to do instead — and how would your day be different?"
+      }
+    ];
+
+
+    /* ---------------- 渲染新聞區 ---------------- */
+    function renderNews() {
+      const list = document.getElementById('newsList');
+      if (NEWS_PLANET.length === 0) {
+        list.innerHTML = '<div class="empty-state"><div class="big">📭</div>這週還沒有新聞，敬請期待！</div>';
+        return;
+      }
+      list.innerHTML = NEWS_PLANET.map(item => {
+        const langBadge = item.lang === 'en'
+          ? '<span class="lang-badge lang-en">🇬🇧 English</span>'
+          : '<span class="lang-badge lang-zh">🇹🇼 中文</span>';
+        const paragraphs = item.summary.split('\n\n').map(p => `<p>${p}</p>`).join('');
+        return `
+          <article class="news-card">
+            <div class="meta"><span class="emoji">${item.emoji}</span>${item.topic} · ${item.date}</div>
+            <h3>${item.title}</h3>
+            ${paragraphs}
+            <div class="source-row">
+              <div style="display:flex; align-items:center; gap:8px;">
+                ${langBadge}
+                <span>來源：${item.source}</span>
+              </div>
+              <a class="source-link" href="${item.sourceUrl}" target="_blank" rel="noopener">看原文 →</a>
+            </div>
+            <div class="think-box"><span class="think-label">${item.thinkLabel}</span>${item.thinkQuestion}</div>
+          </article>
+        `;
+      }).join('');
+    }
+    renderNews();
+
+    /* ---------------- Tabs ---------------- */
+    const tabNewsBtn = document.getElementById('tabNewsBtn');
+    const tabGameBtn = document.getElementById('tabGameBtn');
+    const panelNews = document.getElementById('panelNews');
+    const panelGame = document.getElementById('panelGame');
+
+    function showTab(which) {
+      const newsActive = which === 'news';
+      tabNewsBtn.classList.toggle('active', newsActive);
+      tabGameBtn.classList.toggle('active', !newsActive);
+      tabNewsBtn.setAttribute('aria-selected', newsActive);
+      tabGameBtn.setAttribute('aria-selected', !newsActive);
+      panelNews.classList.toggle('active', newsActive);
+      panelGame.classList.toggle('active', !newsActive);
+    }
+    tabNewsBtn.addEventListener('click', () => showTab('news'));
+    tabGameBtn.addEventListener('click', () => showTab('game'));
+
+    /* ---------------- 遊戲：天氣現象大偵探（中英混合） ---------------- */
+    const TOPICS = {
+      typhoon:    { zh: "颱風",     en: "Typhoon" },
+      heatwave:   { zh: "熱浪",     en: "Heatwave" },
+      earthquake: { zh: "地震",     en: "Earthquake" },
+      wildfire:   { zh: "森林大火", en: "Wildfire" },
+      plastic:    { zh: "海洋塑膠", en: "Ocean Plastic" }
+    };
+
+    const ROUNDS = [
+      // ---- 中文題（國小五年級程度，五種不同的敘事風格） ----
+      { lang: "zh", key: "typhoon", text: "氣象局發布了海上警報，因為太平洋上有一個低氣壓正在增強，中心附近的風力已經達到每秒17公尺，預計兩天後可能會接近台灣。", fact: "風速到達每秒17公尺，大約已經是颱風的等級了。氣象局會依照風力強度幫颱風分類，風力越強，等級越高。" },
+      { lang: "zh", key: "heatwave", text: "連續一星期，氣溫都超過38度，連晚上都熱到睡不著，新聞主播說這是「不下班的太陽」，要大家盡量待在有冷氣的地方。", fact: "長時間的高溫對人體負擔很大，尤其是老人、小孩跟有慢性病的人，所以遇到這種天氣要特別注意補水跟降溫。" },
+      { lang: "zh", key: "earthquake", text: "凌晨三點，你正在睡覺，突然床開始搖晃，衣櫃的門被晃開，遠處還傳來一聲低沉的「轟」。", fact: "那聲「轟」可能是地底深處岩層瞬間滑動發出的聲音，跟搖晃抵達地表的時間只差幾秒鐘。" },
+      { lang: "zh", key: "wildfire", text: "已經三個月沒有下雨了，山上的樹葉乾得像紙一樣，只要有人不小心丟了一根還在燃燒的菸蒂，整片山坡可能幾小時內就會燒起來。", fact: "乾燥的植物就像柴火一樣容易燃燒，這也是為什麼長期乾旱的地方，森林大火常常一發不可收拾。" },
+      { lang: "zh", key: "plastic", text: "潛水員在拍攝珊瑚礁的時候，意外發現一隻海龜的鼻孔卡著一根吸管，費了好大的功夫才小心地把它拔出來。", fact: "這件真實發生過的事，讓很多人開始注意到海洋垃圾對野生動物的傷害，也推動了不少地方禁用塑膠吸管。" },
+      // ---- English rounds (CEFR A2–B1, five different storytelling styles) ----
+      { lang: "en", key: "typhoon", text: "Weather scientists are watching a storm grow over the warm ocean. Its winds are now blowing at 60 kilometers per hour, and it could reach land in two days.", fact: "Winds at 60 km/h are strong enough to be called a typhoon. Weather scientists use wind speed to decide how strong a storm is." },
+      { lang: "en", key: "heatwave", text: "It has been over 38°C for a whole week, even at night. People call it 'the sun that never clocks off.' Doctors remind everyone to drink water and rest in cool places.", fact: "Long periods of extreme heat are hardest on babies, older people, and anyone with health problems, so doctors always remind everyone to drink water and stay cool." },
+      { lang: "en", key: "earthquake", text: "It is three in the morning. You are asleep. Suddenly, your bed starts to shake, a cupboard door swings open, and you hear a deep rumble in the distance.", fact: "That deep rumble can be the sound of rock layers shifting underground. It often happens just seconds before the shaking reaches the surface." },
+      { lang: "en", key: "wildfire", text: "It hasn't rained for three months. The leaves on the mountain are as dry as paper. One burning cigarette, dropped by accident, could set the whole hillside on fire within hours.", fact: "Dry plants burn very easily, almost like firewood. That's why wildfires spread so fast in places that haven't had rain for a long time." },
+      { lang: "en", key: "plastic", text: "While filming a coral reef, a diver found a sea turtle with a straw stuck in its nose. It took a long time and a lot of care to gently pull it out.", fact: "This really happened, and the video of it helped many people realize how much plastic waste hurts ocean animals — it even helped push some places to ban plastic straws." }
+    ];
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    let order = [];
+    let current = 0;
+    let score = 0;
+
+    function startGame() {
+      order = shuffle(ROUNDS);
+      current = 0;
+      score = 0;
+      document.getElementById('gamePlay').style.display = 'block';
+      document.getElementById('resultScreen').style.display = 'none';
+      renderRound();
+    }
+
+    function renderRound() {
+      const round = order[current];
+      const isEn = round.lang === 'en';
+
+      document.getElementById('roundLangBadge').innerHTML = isEn
+        ? '<span class="lang-badge lang-en">🇬🇧 English</span>'
+        : '<span class="lang-badge lang-zh">🇹🇼 中文</span>';
+
+      document.getElementById('scenarioText').textContent = round.text;
+      document.getElementById('scoreLabel').textContent = `第 ${current + 1} / ${order.length} 題`;
+      document.getElementById('scoreCount').textContent = `⭐ ${score}`;
+      document.getElementById('progressFill').style.width = `${(current / order.length) * 100}%`;
+      document.getElementById('feedbackBox').classList.remove('show');
+      document.getElementById('nextBtn').classList.remove('show');
+
+      const grid = document.getElementById('choiceGrid');
+      grid.innerHTML = '';
+      const optionKeys = shuffle(Object.keys(TOPICS));
+      optionKeys.forEach(key => {
+        const btn = document.createElement('button');
+        btn.className = 'choice-btn';
+        btn.textContent = isEn ? TOPICS[key].en : TOPICS[key].zh;
+        btn.addEventListener('click', () => selectAnswer(btn, key, round, isEn));
+        grid.appendChild(btn);
+      });
+    }
+
+    function selectAnswer(btn, key, round, isEn) {
+      const buttons = document.querySelectorAll('.choice-btn');
+      buttons.forEach(b => b.disabled = true);
+
+      const isCorrect = key === round.key;
+      btn.classList.add(isCorrect ? 'correct' : 'wrong');
+      if (isCorrect) score++;
+      else {
+        const correctLabel = isEn ? TOPICS[round.key].en : TOPICS[round.key].zh;
+        buttons.forEach(b => { if (b.textContent === correctLabel) b.classList.add('correct'); });
+      }
+
+      const fb = document.getElementById('feedbackBox');
+      const correctLabel = isEn ? TOPICS[round.key].en : TOPICS[round.key].zh;
+      const lead = isEn
+        ? (isCorrect ? '✅ Correct!' : `🤔 The answer is "${correctLabel}".`)
+        : (isCorrect ? '✅ 答對了！' : `🤔 正確答案是「${correctLabel}」。`);
+      fb.textContent = lead + ' ' + round.fact;
+      fb.classList.add('show');
+
+      document.getElementById('scoreCount').textContent = `⭐ ${score}`;
+      document.getElementById('nextBtn').classList.add('show');
+    }
+
+    document.getElementById('nextBtn').addEventListener('click', () => {
+      current++;
+      if (current >= order.length) {
+        finishGame();
+      } else {
+        renderRound();
+      }
+    });
+
+    function finishGame() {
+      document.getElementById('progressFill').style.width = '100%';
+      document.getElementById('gamePlay').style.display = 'none';
+      const resultScreen = document.getElementById('resultScreen');
+      resultScreen.style.display = 'block';
+
+      const pct = score / order.length;
+      let emoji, title, desc;
+      if (pct >= 0.9) { emoji = '🏆'; title = '地球守護大師！'; desc = `你答對了 ${score}/${order.length} 題，超厲害！`; }
+      else if (pct >= 0.6) { emoji = '🌟'; title = '很棒的探險家！'; desc = `你答對了 ${score}/${order.length} 題，再練習一次會更厲害！`; }
+      else { emoji = '🧭'; title = '繼續加油！'; desc = `你答對了 ${score}/${order.length} 題，再玩一次試試看吧！`; }
+
+      document.getElementById('stampEmoji').textContent = emoji;
+      document.getElementById('resultTitle').textContent = title;
+      document.getElementById('resultDesc').textContent = desc;
+
+      try {
+        const best = parseInt(localStorage.getItem('we_planet_best') || '0', 10);
+        if (score > best) localStorage.setItem('we_planet_best', String(score));
+      } catch (e) { /* localStorage unavailable, ignore */ }
+    }
+
+    document.getElementById('retryBtn').addEventListener('click', startGame);
+    startGame();
+  </script>
+</body>
+</html>

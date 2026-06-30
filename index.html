@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>World Explorer — 世界探險家</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="sky">
+    <div class="topbar">
+      <div class="wordmark">
+        <span class="globe">🧭</span>
+        <span class="name">World Explorer</span>
+      </div>
+    </div>
+
+    <div class="hero">
+      <h1>今天的世界，<br>發生了什麼事？</h1>
+      <p>挑一個你最好奇的主題，看看這個世界最近發生的事，再去玩闖關遊戲，看看自己能拿到什麼等級的探險家評價！</p>
+    </div>
+
+    <div class="stamp-grid" id="stampGrid">
+      <a class="stamp" data-cat="planet" href="planet.html">
+        <div class="icon">🌍</div>
+        <div class="label">Planet<br>地球</div>
+        <span class="count" id="count-planet">📰 2 篇新聞</span>
+      </a>
+
+      <a class="stamp" data-cat="society" href="society.html">
+        <div class="icon">🏙️</div>
+        <div class="label">Society<br>社會</div>
+        <span class="count">📰 2 篇新聞</span>
+      </a>
+
+      <a class="stamp" data-cat="money" href="money.html">
+        <div class="icon">💰</div>
+        <div class="label">Money<br>世界怎麼運作</div>
+        <span class="count">📰 2 篇新聞</span>
+      </a>
+
+      <a class="stamp" data-cat="tech" href="tech.html">
+        <div class="icon">🤖</div>
+        <div class="label">Tech<br>科技</div>
+        <span class="count">📰 2 篇新聞</span>
+      </a>
+
+      <a class="stamp" data-cat="decision" href="decision.html">
+        <div class="icon">🗳️</div>
+        <div class="label">Decision<br>做決定的人</div>
+        <span class="count">📰 2 篇新聞</span>
+      </a>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <p>🗓️ 本週內容發布：2026-06-29</p>
+    <p>🧭 World Explorer · Built by a parent. Made for curious young explorers.</p>
+  </footer>
+
+</body>
+</html>

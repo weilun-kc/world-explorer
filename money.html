@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Money 世界怎麼運作 — World Explorer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+  :root { --cat-color: var(--c-money); --cat-color-soft: var(--c-money-soft); }
+
+  .lang-badge {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .lang-badge.lang-zh { background: var(--c-planet-soft); color: var(--c-planet); }
+  .lang-badge.lang-en { background: var(--c-tech-soft); color: var(--c-tech); }
+
+  .think-box {
+    margin-top: 14px;
+    padding: 13px 15px;
+    border-radius: 12px;
+    background: #FFF6D6;
+    border: 1.5px dashed #D9B53C;
+    font-size: 14px;
+    line-height: 1.65;
+    color: #6B5B0F;
+  }
+  .think-box .think-label { font-weight: 800; margin-right: 2px; }
+
+  .week-hint {
+    color: #C9D2E6;
+    font-size: 13px;
+    margin: -8px 0 18px;
+    line-height: 1.5;
+  }
+
+  .site-footer {
+    max-width: 920px;
+    margin: 8px auto 0;
+    padding: 18px 20px 32px;
+    text-align: center;
+    color: #6E7894;
+    font-size: 12px;
+    line-height: 1.9;
+    border-top: 1px solid rgba(255,255,255,0.1);
+  }
+  .site-footer p { margin: 2px 0; }
+
+  /* ---- Game-specific styles ---- */
+  .game-wrap {
+    background: var(--atlas-card);
+    border-radius: var(--radius-card);
+    padding: 22px;
+  }
+
+  .game-intro { font-size: 14px; color: #5A5A5A; line-height: 1.6; margin-bottom: 16px; }
+
+  .game-progress {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+    font-weight: 800;
+    font-size: 14px;
+    color: var(--cat-color);
+  }
+
+  .progress-track {
+    flex: 1;
+    height: 10px;
+    background: var(--cat-color-soft);
+    border-radius: 999px;
+    margin: 0 12px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--cat-color);
+    width: 0%;
+    transition: width 0.3s ease;
+  }
+
+  .scenario-box {
+    background: var(--cat-color-soft);
+    border-radius: 16px;
+    padding: 20px;
+    font-size: 17px;
+    line-height: 1.7;
+    color: var(--atlas-ink);
+    margin-bottom: 18px;
+    min-height: 90px;
+    display: flex;
+    align-items: center;
+  }
+
+  .choice-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .choice-btn {
+    padding: 14px 10px;
+    border-radius: 14px;
+    border: 2.5px solid var(--cat-color-soft);
+    background: #fff;
+    font-family: var(--font-body);
+    font-weight: 700;
+    font-size: 15px;
+    cursor: pointer;
+    transition: transform 0.1s ease, border-color 0.15s ease;
+  }
+  .choice-btn:hover:not(:disabled) { border-color: var(--cat-color); transform: translateY(-2px); }
+  .choice-btn:focus-visible { outline: 3px solid var(--cat-color); outline-offset: 2px; }
+  .choice-btn:disabled { cursor: default; }
+
+  .choice-btn.correct { background: var(--cat-color); color: #fff; border-color: var(--cat-color); }
+  .choice-btn.wrong { background: #FBE0E2; border-color: var(--c-decision); color: var(--c-decision); }
+
+  .feedback-box {
+    font-size: 14px;
+    line-height: 1.6;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: #F3F3F3;
+    color: #444;
+    margin-bottom: 14px;
+    display: none;
+  }
+  .feedback-box.show { display: block; animation: fadeIn 0.2s ease; }
+
+  .next-btn {
+    width: 100%;
+    padding: 14px;
+    border-radius: 14px;
+    border: none;
+    background: var(--cat-color);
+    color: #fff;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 16px;
+    cursor: pointer;
+    display: none;
+  }
+  .next-btn.show { display: block; }
+  .next-btn:focus-visible { outline: 3px solid var(--atlas-ink); outline-offset: 2px; }
+
+  .result-screen { text-align: center; padding: 12px 0; }
+  .result-screen .stamp-earned {
+    font-size: 64px;
+    margin-bottom: 12px;
+    animation: popIn 0.4s ease;
+  }
+  @keyframes popIn {
+    0% { transform: scale(0.4) rotate(-15deg); opacity: 0; }
+    100% { transform: scale(1) rotate(0deg); opacity: 1; }
+  }
+  .result-screen h3 { font-family: var(--font-display); font-size: 22px; margin: 0 0 6px; color: var(--atlas-ink); }
+  .result-screen p { color: #666; margin: 0 0 18px; }
+  .retry-btn {
+    padding: 12px 22px;
+    border-radius: 999px;
+    border: 2.5px solid var(--cat-color);
+    background: #fff;
+    color: var(--cat-color);
+    font-weight: 800;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+  <div class="sky">
+    <div class="topbar">
+      <a class="back-link" href="index.html">← 回探險地圖</a>
+    </div>
+
+    <div class="cat-header">
+      <span class="icon">💰</span>
+      <div>
+        <h1>Money 世界怎麼運作</h1>
+        <p>關稅・物價・匯率・工廠・貿易・為什麼東西會變貴</p>
+      </div>
+    </div>
+
+    <div class="tabs" role="tablist">
+      <button class="tab-btn active" id="tabNewsBtn" role="tab" aria-selected="true">📰 本週新聞</button>
+      <button class="tab-btn" id="tabGameBtn" role="tab" aria-selected="false">🎮 遊戲基地</button>
+    </div>
+
+    <p class="week-hint">🗓️ 最後更新：2026-06-29　·　這是這一週收集的新聞，想看哪篇就看哪篇，不用照順序，也不用一次看完！</p>
+
+    <div class="tab-panel active" id="panelNews" role="tabpanel">
+      <div id="newsList">
+        <div class="empty-state"><div class="big">⏳</div>載入新聞中…</div>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="panelGame" role="tabpanel">
+      <div class="game-wrap">
+        <h3 style="font-family:var(--font-display); margin:0 0 6px; color:var(--atlas-ink);">經濟小偵探</h3>
+        <p class="game-intro">看看每個描述，猜猜這跟關稅、物價、匯率、工廠，還是貿易有關？題目有時候是中文，有時候是英文，答對越多，拿到的探險家印章越閃亮！</p>
+
+        <div id="gamePlay">
+          <div class="game-progress">
+            <span id="scoreLabel">第 1 / 10 題</span>
+            <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+            <span id="scoreCount">⭐ 0</span>
+          </div>
+
+          <div id="roundLangBadge" style="margin-bottom:8px;"></div>
+          <div class="scenario-box" id="scenarioText"></div>
+
+          <div class="choice-grid" id="choiceGrid"></div>
+
+          <div class="feedback-box" id="feedbackBox"></div>
+
+          <button class="next-btn" id="nextBtn">下一題 →</button>
+        </div>
+
+        <div class="result-screen" id="resultScreen" style="display:none;">
+          <div class="stamp-earned" id="stampEmoji">🏆</div>
+          <h3 id="resultTitle">太棒了，探險家！</h3>
+          <p id="resultDesc"></p>
+          <button class="retry-btn" id="retryBtn">再玩一次</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <p>🗓️ 本週內容發布：2026-06-29</p>
+    <p>🧭 World Explorer · Built by a parent. Made for curious young explorers.</p>
+  </footer>
+
+  <script>
+    /* ---------------- 新聞資料（內嵌，避免本機開啟時的 CORS 問題） ---------------- */
+    /* 之後「更新新聞」時，我會重新產生這個陣列 */
+    const NEWS_PLANET = [
+        {
+                "emoji": "📦",
+                "topic": "關稅",
+                "lang": "zh",
+                "date": "2026-06-10",
+                "title": "美國調整對台灣的「對等關稅」，跟我們有什麼關係？",
+                "summary": "最近，美國調整了對台灣商品的「對等關稅」稅率，新的稅率是20%。簡單來說，這代表台灣的公司把產品賣到美國的時候，美國的進口商要多付一筆稅金給美國政府。\n\n這跟我們的生活有什麼關係呢？因為很多台灣的工廠，像是做電子產品、機械零件、自行車的工廠，很依賴賣東西到美國賺錢。如果稅變高了，這些公司可能要從三個方法裡選一個：自己吸收這筆成本（賺的錢變少）、想辦法把工廠的成本降低，或者把產品的價格提高，讓美國買的人付更多錢。\n\n如果價格提高，這些產品在美國市場上可能就比較沒有競爭力，賣得比較少；但如果公司選擇自己吸收成本，台灣這邊的薪水、投資也可能受到影響。這也是為什麼新聞常常把「關稅」、「物價」跟「薪水」放在一起討論——它們其實是連在一起的一條鎖鏈。",
+                "source": "經濟部國際貿易署",
+                "sourceUrl": "https://www.trade.gov.tw/Pages/Detail.aspx?nodeID=5112&pid=804480",
+                "thinkLabel": "🤔 想一想：",
+                "thinkQuestion": "如果你是一家台灣工廠的老闆，遇到關稅變高，你會選擇「自己吸收成本」還是「提高價格」？兩種選擇分別會發生什麼事？"
+        },
+        {
+                "emoji": "🏷️",
+                "topic": "Tariffs",
+                "lang": "en",
+                "date": "2026-05-15",
+                "title": "Why Do Tariffs Make Things Cost More?",
+                "summary": "A tariff is a tax that a government puts on goods coming in from other countries. In the past few years, several countries have raised tariffs on many products, and this has changed prices for shoppers around the world.\n\nHere is how it works: when a company brings goods into a country — like clothes, toys, or electronics — and there is a tariff, the company has to pay extra money to the government. The company then usually has three choices: pay the extra cost itself, find ways to make the product more cheaply, or raise the price for shoppers.\n\nMany companies end up raising prices at least a little, because it is hard to keep the same low price while paying more tax. This is one reason people have noticed that everyday items, like food, furniture, and electronics, sometimes cost more than they used to. Tariffs are not always bad — sometimes a government uses them to help local factories compete with cheaper goods from other countries. But for shoppers, the short-term effect is usually the same: some things become more expensive.",
+                "source": "NBC Select",
+                "sourceUrl": "https://www.nbcnews.com/select/shopping/tariffs-consumer-prices-2026-rcna348279",
+                "thinkLabel": "🤔 Think about it:",
+                "thinkQuestion": "If you owned a company and had to pay a new tariff, would you raise your prices or find another way to cover the cost? What might happen either way?"
+        }
+];
+
+
+    /* ---------------- 渲染新聞區 ---------------- */
+    function renderNews() {
+      const list = document.getElementById('newsList');
+      if (NEWS_PLANET.length === 0) {
+        list.innerHTML = '<div class="empty-state"><div class="big">📭</div>這週還沒有新聞，敬請期待！</div>';
+        return;
+      }
+      list.innerHTML = NEWS_PLANET.map(item => {
+        const langBadge = item.lang === 'en'
+          ? '<span class="lang-badge lang-en">🇬🇧 English</span>'
+          : '<span class="lang-badge lang-zh">🇹🇼 中文</span>';
+        const paragraphs = item.summary.split('\n\n').map(p => `<p>${p}</p>`).join('');
+        return `
+          <article class="news-card">
+            <div class="meta"><span class="emoji">${item.emoji}</span>${item.topic} · ${item.date}</div>
+            <h3>${item.title}</h3>
+            ${paragraphs}
+            <div class="source-row">
+              <div style="display:flex; align-items:center; gap:8px;">
+                ${langBadge}
+                <span>來源：${item.source}</span>
+              </div>
+              <a class="source-link" href="${item.sourceUrl}" target="_blank" rel="noopener">看原文 →</a>
+            </div>
+            <div class="think-box"><span class="think-label">${item.thinkLabel}</span>${item.thinkQuestion}</div>
+          </article>
+        `;
+      }).join('');
+    }
+    renderNews();
+
+    /* ---------------- Tabs ---------------- */
+    const tabNewsBtn = document.getElementById('tabNewsBtn');
+    const tabGameBtn = document.getElementById('tabGameBtn');
+    const panelNews = document.getElementById('panelNews');
+    const panelGame = document.getElementById('panelGame');
+
+    function showTab(which) {
+      const newsActive = which === 'news';
+      tabNewsBtn.classList.toggle('active', newsActive);
+      tabGameBtn.classList.toggle('active', !newsActive);
+      tabNewsBtn.setAttribute('aria-selected', newsActive);
+      tabGameBtn.setAttribute('aria-selected', !newsActive);
+      panelNews.classList.toggle('active', newsActive);
+      panelGame.classList.toggle('active', !newsActive);
+    }
+    tabNewsBtn.addEventListener('click', () => showTab('news'));
+    tabGameBtn.addEventListener('click', () => showTab('game'));
+
+    /* ---------------- 遊戲：天氣現象大偵探（中英混合） ---------------- */
+    const TOPICS = {
+        "tariff": {
+                "zh": "關稅",
+                "en": "Tariff"
+        },
+        "prices": {
+                "zh": "物價",
+                "en": "Prices"
+        },
+        "exchange": {
+                "zh": "匯率",
+                "en": "Exchange Rate"
+        },
+        "factory": {
+                "zh": "工廠",
+                "en": "Factory"
+        },
+        "trade": {
+                "zh": "貿易",
+                "en": "Trade"
+        }
+};
+
+    const ROUNDS = [
+        {
+                "lang": "zh",
+                "key": "tariff",
+                "text": "政府對進口到國內的鞋子加徵了一筆額外的稅，進口商如果想保住利潤，可能就要把鞋子的價格提高。",
+                "fact": "這筆額外的稅就叫做「關稅」，是政府對進口商品課徵的稅金。"
+        },
+        {
+                "lang": "zh",
+                "key": "prices",
+                "text": "媽媽說這次去超市買的東西，跟去年比起來貴了不少，同樣的錢買到的東西變少了。",
+                "fact": "東西的價格普遍上漲，這種現象叫做「物價上漲」，會讓同樣的薪水買到的東西變少。"
+        },
+        {
+                "lang": "zh",
+                "key": "exchange",
+                "text": "爸爸去日本旅行前查了一下，發現換到的日幣比上次出國時少了一些，同樣一萬元台幣換到的錢變少了。",
+                "fact": "不同國家的錢可以互相交換，交換的比例叫做「匯率」，匯率會一直變動。"
+        },
+        {
+                "lang": "zh",
+                "key": "factory",
+                "text": "這家工廠原本只用人工組裝零件，最近換上了機器手臂，一天能做出來的產品數量大幅增加。",
+                "fact": "工廠是把原料變成商品的地方，使用機器可以讓生產的速度跟數量大幅提升。"
+        },
+        {
+                "lang": "zh",
+                "key": "trade",
+                "text": "兩個國家最近簽了一份協議，同意互相降低進口商品的稅，讓兩邊的商品可以更便宜地賣到對方的市場。",
+                "fact": "國家之間互相買賣商品，就叫做「貿易」，簽協議降低稅金可以讓貿易變得更容易。"
+        },
+        {
+                "lang": "en",
+                "key": "tariff",
+                "text": "The government added an extra tax on shoes coming in from other countries. To keep their profit, importers might raise the price of the shoes.",
+                "fact": "This extra tax is called a tariff — a tax a government charges on goods coming in from other countries."
+        },
+        {
+                "lang": "en",
+                "key": "prices",
+                "text": "Mom noticed that the same shopping cart of groceries cost more this month than it did last year.",
+                "fact": "When prices for things in general keep going up, it's called inflation or rising prices — the same amount of money buys less."
+        },
+        {
+                "lang": "en",
+                "key": "exchange",
+                "text": "Before his trip to Japan, Dad checked how much foreign money he could get for his savings — and noticed it was a little less than the last time he traveled.",
+                "fact": "The rate at which one country's money can be traded for another's is called the exchange rate, and it changes all the time."
+        },
+        {
+                "lang": "en",
+                "key": "factory",
+                "text": "This factory used to assemble parts by hand. After adding robot arms, it can now make many more products in a single day.",
+                "fact": "A factory turns raw materials into finished products. Machines can help factories make things faster and in much larger amounts."
+        },
+        {
+                "lang": "en",
+                "key": "trade",
+                "text": "Two countries signed an agreement to lower the taxes on goods crossing their border, so products could be sold more cheaply in both markets.",
+                "fact": "When countries buy and sell goods with each other, it's called trade. Agreements like this can make trade easier and cheaper."
+        }
+];
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    let order = [];
+    let current = 0;
+    let score = 0;
+
+    function startGame() {
+      order = shuffle(ROUNDS);
+      current = 0;
+      score = 0;
+      document.getElementById('gamePlay').style.display = 'block';
+      document.getElementById('resultScreen').style.display = 'none';
+      renderRound();
+    }
+
+    function renderRound() {
+      const round = order[current];
+      const isEn = round.lang === 'en';
+
+      document.getElementById('roundLangBadge').innerHTML = isEn
+        ? '<span class="lang-badge lang-en">🇬🇧 English</span>'
+        : '<span class="lang-badge lang-zh">🇹🇼 中文</span>';
+
+      document.getElementById('scenarioText').textContent = round.text;
+      document.getElementById('scoreLabel').textContent = `第 ${current + 1} / ${order.length} 題`;
+      document.getElementById('scoreCount').textContent = `⭐ ${score}`;
+      document.getElementById('progressFill').style.width = `${(current / order.length) * 100}%`;
+      document.getElementById('feedbackBox').classList.remove('show');
+      document.getElementById('nextBtn').classList.remove('show');
+
+      const grid = document.getElementById('choiceGrid');
+      grid.innerHTML = '';
+      const optionKeys = shuffle(Object.keys(TOPICS));
+      optionKeys.forEach(key => {
+        const btn = document.createElement('button');
+        btn.className = 'choice-btn';
+        btn.textContent = isEn ? TOPICS[key].en : TOPICS[key].zh;
+        btn.addEventListener('click', () => selectAnswer(btn, key, round, isEn));
+        grid.appendChild(btn);
+      });
+    }
+
+    function selectAnswer(btn, key, round, isEn) {
+      const buttons = document.querySelectorAll('.choice-btn');
+      buttons.forEach(b => b.disabled = true);
+
+      const isCorrect = key === round.key;
+      btn.classList.add(isCorrect ? 'correct' : 'wrong');
+      if (isCorrect) score++;
+      else {
+        const correctLabel = isEn ? TOPICS[round.key].en : TOPICS[round.key].zh;
+        buttons.forEach(b => { if (b.textContent === correctLabel) b.classList.add('correct'); });
+      }
+
+      const fb = document.getElementById('feedbackBox');
+      const correctLabel = isEn ? TOPICS[round.key].en : TOPICS[round.key].zh;
+      const lead = isEn
+        ? (isCorrect ? '✅ Correct!' : `🤔 The answer is "${correctLabel}".`)
+        : (isCorrect ? '✅ 答對了！' : `🤔 正確答案是「${correctLabel}」。`);
+      fb.textContent = lead + ' ' + round.fact;
+      fb.classList.add('show');
+
+      document.getElementById('scoreCount').textContent = `⭐ ${score}`;
+      document.getElementById('nextBtn').classList.add('show');
+    }
+
+    document.getElementById('nextBtn').addEventListener('click', () => {
+      current++;
+      if (current >= order.length) {
+        finishGame();
+      } else {
+        renderRound();
+      }
+    });
+
+    function finishGame() {
+      document.getElementById('progressFill').style.width = '100%';
+      document.getElementById('gamePlay').style.display = 'none';
+      const resultScreen = document.getElementById('resultScreen');
+      resultScreen.style.display = 'block';
+
+      const pct = score / order.length;
+      let emoji, title, desc;
+      if (pct >= 0.9) { emoji = '🏆'; title = '經濟小達人！'; desc = `你答對了 ${score}/${order.length} 題，超厲害！`; }
+      else if (pct >= 0.6) { emoji = '🌟'; title = '很棒的探險家！'; desc = `你答對了 ${score}/${order.length} 題，再練習一次會更厲害！`; }
+      else { emoji = '🧭'; title = '繼續加油！'; desc = `你答對了 ${score}/${order.length} 題，再玩一次試試看吧！`; }
+
+      document.getElementById('stampEmoji').textContent = emoji;
+      document.getElementById('resultTitle').textContent = title;
+      document.getElementById('resultDesc').textContent = desc;
+
+      try {
+        const best = parseInt(localStorage.getItem('we_money_best') || '0', 10);
+        if (score > best) localStorage.setItem('we_money_best', String(score));
+      } catch (e) { /* localStorage unavailable, ignore */ }
+    }
+
+    document.getElementById('retryBtn').addEventListener('click', startGame);
+    startGame();
+  </script>
+</body>
+</html>

@@ -1,0 +1,118 @@
+{
+  "lastUpdated": "2026-06-29",
+  "note": "這份檔案是人類可讀的新聞參考紀錄。實際網頁（如 planet.html）會把同樣的內容直接寫進頁面裡的 <script> 區塊，避免本機雙擊開啟時瀏覽器擋掉 fetch() 讀取本地檔案的問題。之後『更新新聞』時，我會同步更新這個檔案與對應頁面裡的內嵌資料。中英文比例維持 2:2，每篇都附上一個開放式思辨問題（thinkQuestion）。",
+  "categories": {
+    "planet": [
+      {
+        "id": "p1",
+        "emoji": "🌧️",
+        "topic": "氣候變遷",
+        "lang": "zh",
+        "date": "2026-06-29",
+        "title": "台北內湖大雨積水，AI 防洪警報有沒有用？",
+        "source": "公視新聞網",
+        "sourceUrl": "https://news.pts.org.tw/",
+        "thinkQuestion": "如果由你來設計一個「防洪警報系統」，你會怎麼讓大家更早知道該準備了？用 AI 來預測天氣，跟用人來判斷比起來，各有什麼優點跟缺點？"
+      },
+      {
+        "id": "p4",
+        "emoji": "🐢",
+        "topic": "Ocean Plastic",
+        "lang": "en",
+        "date": "2026-06-15",
+        "title": "Why Plastic in the Ocean Is a Big Problem for Sea Animals",
+        "source": "National Geographic Kids",
+        "sourceUrl": "https://kids.nationalgeographic.com/nature/kids-vs-plastic/article/pollution-1",
+        "thinkQuestion": "Can you think of one thing in your house made of plastic that you use only once and then throw away? What could you use instead?"
+      }
+    ],
+    "society": [
+      {
+        "id": "s1",
+        "emoji": "🧓",
+        "topic": "高齡化",
+        "lang": "zh",
+        "date": "2026-06-29",
+        "title": "台灣正式邁入「超高齡社會」，這是什麼意思？",
+        "source": "公視新聞網",
+        "sourceUrl": "https://news.pts.org.tw/article/789953"
+      },
+      {
+        "id": "s2",
+        "emoji": "🏙️",
+        "topic": "City",
+        "lang": "en",
+        "date": "2026-06-20",
+        "title": "More Than Half the World Now Lives in Cities",
+        "source": "UN Population Division",
+        "sourceUrl": "https://population.un.org/wup/"
+      }
+    ],
+    "money": [
+      {
+        "id": "m1",
+        "emoji": "📦",
+        "topic": "關稅",
+        "lang": "zh",
+        "date": "2026-06-10",
+        "title": "美國調整對台灣的「對等關稅」，跟我們有什麼關係？",
+        "source": "經濟部國際貿易署",
+        "sourceUrl": "https://www.trade.gov.tw/Pages/Detail.aspx?nodeID=5112&pid=804480"
+      },
+      {
+        "id": "m2",
+        "emoji": "🏷️",
+        "topic": "Tariffs",
+        "lang": "en",
+        "date": "2026-05-15",
+        "title": "Why Do Tariffs Make Things Cost More?",
+        "source": "NBC Select",
+        "sourceUrl": "https://www.nbcnews.com/select/shopping/tariffs-consumer-prices-2026-rcna348279"
+      }
+    ],
+    "tech": [
+      {
+        "id": "t1",
+        "emoji": "🔬",
+        "topic": "半導體",
+        "lang": "zh",
+        "date": "2026-04-24",
+        "title": "小小台灣，為什麼是全世界AI的關鍵？",
+        "source": "商傳媒",
+        "sourceUrl": "https://sunmedia.tw/news/technology/1776988360"
+      },
+      {
+        "id": "t2",
+        "emoji": "🚀",
+        "topic": "Space",
+        "lang": "en",
+        "date": "2026-04-11",
+        "title": "Four Astronauts Just Flew Around the Moon and Back",
+        "source": "NASA",
+        "sourceUrl": "https://www.nasa.gov/news-release/nasa-welcomes-record-setting-artemis-ii-moonfarers-back-to-earth/"
+      }
+    ],
+    "decision": [
+      {
+        "id": "d1",
+        "emoji": "🗳️",
+        "topic": "法律",
+        "lang": "zh",
+        "date": "2026-04-07",
+        "title": "投票年齡該不該下修到18歲？台灣還在討論",
+        "source": "關鍵評論網",
+        "sourceUrl": "https://www.thenewslens.com/article/108383"
+      },
+      {
+        "id": "d2",
+        "emoji": "🌐",
+        "topic": "United Nations",
+        "lang": "en",
+        "date": "2026-06-16",
+        "title": "Should Kids Have a Say in Decisions About Their Future?",
+        "source": "UN News / UNICEF",
+        "sourceUrl": "https://news.un.org/en/story/2026/06/1167723"
+      }
+    ]
+  }
+}

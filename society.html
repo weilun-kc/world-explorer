@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Society 社會 — World Explorer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+  :root { --cat-color: var(--c-society); --cat-color-soft: var(--c-society-soft); }
+
+  .lang-badge {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .lang-badge.lang-zh { background: var(--c-planet-soft); color: var(--c-planet); }
+  .lang-badge.lang-en { background: var(--c-tech-soft); color: var(--c-tech); }
+
+  .think-box {
+    margin-top: 14px;
+    padding: 13px 15px;
+    border-radius: 12px;
+    background: #FFF6D6;
+    border: 1.5px dashed #D9B53C;
+    font-size: 14px;
+    line-height: 1.65;
+    color: #6B5B0F;
+  }
+  .think-box .think-label { font-weight: 800; margin-right: 2px; }
+
+  .week-hint {
+    color: #C9D2E6;
+    font-size: 13px;
+    margin: -8px 0 18px;
+    line-height: 1.5;
+  }
+
+  .site-footer {
+    max-width: 920px;
+    margin: 8px auto 0;
+    padding: 18px 20px 32px;
+    text-align: center;
+    color: #6E7894;
+    font-size: 12px;
+    line-height: 1.9;
+    border-top: 1px solid rgba(255,255,255,0.1);
+  }
+  .site-footer p { margin: 2px 0; }
+
+  /* ---- Game-specific styles ---- */
+  .game-wrap {
+    background: var(--atlas-card);
+    border-radius: var(--radius-card);
+    padding: 22px;
+  }
+
+  .game-intro { font-size: 14px; color: #5A5A5A; line-height: 1.6; margin-bottom: 16px; }
+
+  .game-progress {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+    font-weight: 800;
+    font-size: 14px;
+    color: var(--cat-color);
+  }
+
+  .progress-track {
+    flex: 1;
+    height: 10px;
+    background: var(--cat-color-soft);
+    border-radius: 999px;
+    margin: 0 12px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--cat-color);
+    width: 0%;
+    transition: width 0.3s ease;
+  }
+
+  .scenario-box {
+    background: var(--cat-color-soft);
+    border-radius: 16px;
+    padding: 20px;
+    font-size: 17px;
+    line-height: 1.7;
+    color: var(--atlas-ink);
+    margin-bottom: 18px;
+    min-height: 90px;
+    display: flex;
+    align-items: center;
+  }
+
+  .choice-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .choice-btn {
+    padding: 14px 10px;
+    border-radius: 14px;
+    border: 2.5px solid var(--cat-color-soft);
+    background: #fff;
+    font-family: var(--font-body);
+    font-weight: 700;
+    font-size: 15px;
+    cursor: pointer;
+    transition: transform 0.1s ease, border-color 0.15s ease;
+  }
+  .choice-btn:hover:not(:disabled) { border-color: var(--cat-color); transform: translateY(-2px); }
+  .choice-btn:focus-visible { outline: 3px solid var(--cat-color); outline-offset: 2px; }
+  .choice-btn:disabled { cursor: default; }
+
+  .choice-btn.correct { background: var(--cat-color); color: #fff; border-color: var(--cat-color); }
+  .choice-btn.wrong { background: #FBE0E2; border-color: var(--c-decision); color: var(--c-decision); }
+
+  .feedback-box {
+    font-size: 14px;
+    line-height: 1.6;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: #F3F3F3;
+    color: #444;
+    margin-bottom: 14px;
+    display: none;
+  }
+  .feedback-box.show { display: block; animation: fadeIn 0.2s ease; }
+
+  .next-btn {
+    width: 100%;
+    padding: 14px;
+    border-radius: 14px;
+    border: none;
+    background: var(--cat-color);
+    color: #fff;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 16px;
+    cursor: pointer;
+    display: none;
+  }
+  .next-btn.show { display: block; }
+  .next-btn:focus-visible { outline: 3px solid var(--atlas-ink); outline-offset: 2px; }
+
+  .result-screen { text-align: center; padding: 12px 0; }
+  .result-screen .stamp-earned {
+    font-size: 64px;
+    margin-bottom: 12px;
+    animation: popIn 0.4s ease;
+  }
+  @keyframes popIn {
+    0% { transform: scale(0.4) rotate(-15deg); opacity: 0; }
+    100% { transform: scale(1) rotate(0deg); opacity: 1; }
+  }
+  .result-screen h3 { font-family: var(--font-display); font-size: 22px; margin: 0 0 6px; color: var(--atlas-ink); }
+  .result-screen p { color: #666; margin: 0 0 18px; }
+  .retry-btn {
+    padding: 12px 22px;
+    border-radius: 999px;
+    border: 2.5px solid var(--cat-color);
+    background: #fff;
+    color: var(--cat-color);
+    font-weight: 800;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+  <div class="sky">
+    <div class="topbar">
+      <a class="back-link" href="index.html">← 回探險地圖</a>
+    </div>
+
+    <div class="cat-header">
+      <span class="icon">🏙️</span>
+      <div>
+        <h1>Society 社會</h1>
+        <p>學校・交通・城市・貧富差距・難民・高齡化</p>
+      </div>
+    </div>
+
+    <div class="tabs" role="tablist">
+      <button class="tab-btn active" id="tabNewsBtn" role="tab" aria-selected="true">📰 本週新聞</button>
+      <button class="tab-btn" id="tabGameBtn" role="tab" aria-selected="false">🎮 遊戲基地</button>
+    </div>
+
+    <p class="week-hint">🗓️ 最後更新：2026-06-29　·　這是這一週收集的新聞，想看哪篇就看哪篇，不用照順序，也不用一次看完！</p>
+
+    <div class="tab-panel active" id="panelNews" role="tabpanel">
+      <div id="newsList">
+        <div class="empty-state"><div class="big">⏳</div>載入新聞中…</div>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="panelGame" role="tabpanel">
+      <div class="game-wrap">
+        <h3 style="font-family:var(--font-display); margin:0 0 6px; color:var(--atlas-ink);">社會觀察家</h3>
+        <p class="game-intro">看看每個描述，猜猜這跟學校、交通、城市、貧富差距，還是高齡化有關？題目有時候是中文，有時候是英文，答對越多，拿到的探險家印章越閃亮！</p>
+
+        <div id="gamePlay">
+          <div class="game-progress">
+            <span id="scoreLabel">第 1 / 10 題</span>
+            <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+            <span id="scoreCount">⭐ 0</span>
+          </div>
+
+          <div id="roundLangBadge" style="margin-bottom:8px;"></div>
+          <div class="scenario-box" id="scenarioText"></div>
+
+          <div class="choice-grid" id="choiceGrid"></div>
+
+          <div class="feedback-box" id="feedbackBox"></div>
+
+          <button class="next-btn" id="nextBtn">下一題 →</button>
+        </div>
+
+        <div class="result-screen" id="resultScreen" style="display:none;">
+          <div class="stamp-earned" id="stampEmoji">🏆</div>
+          <h3 id="resultTitle">太棒了，探險家！</h3>
+          <p id="resultDesc"></p>
+          <button class="retry-btn" id="retryBtn">再玩一次</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <p>🗓️ 本週內容發布：2026-06-29</p>
+    <p>🧭 World Explorer · Built by a parent. Made for curious young explorers.</p>
+  </footer>
+
+  <script>
+    /* ---------------- 新聞資料（內嵌，避免本機開啟時的 CORS 問題） ---------------- */
+    /* 之後「更新新聞」時，我會重新產生這個陣列 */
+    const NEWS_PLANET = [
+        {
+                "emoji": "🧓",
+                "topic": "高齡化",
+                "lang": "zh",
+                "date": "2026-06-29",
+                "title": "台灣正式邁入「超高齡社會」，這是什麼意思？",
+                "summary": "根據世界衛生組織的定義，當一個國家65歲以上的人口超過總人口的20%，就稱為「超高齡社會」。台灣最新的統計資料顯示，65歲以上的人口已經占全國人口的20%以上——也就是說，每5個台灣人裡面，就有1個人是65歲以上的長輩。\n\n造成這個現象的原因，主要是兩件事同時發生：大家越來越長壽（醫療進步，平均壽命變長），同時新生兒的數量卻一直在下降。這代表以後願意工作、繳稅、照顧長輩的年輕人，相對會變得比較少。\n\n專家提到，超高齡社會不一定是壞事，重點是整個社會要怎麼準備。例如鼓勵長輩繼續工作或當志工、設計對長輩更友善的交通跟住家環境，讓有經驗、有智慧的長輩，繼續是社會的重要力量，而不只是被照顧的對象。",
+                "source": "公視新聞網",
+                "sourceUrl": "https://news.pts.org.tw/article/789953",
+                "thinkLabel": "🤔 想一想：",
+                "thinkQuestion": "如果你家附近有越來越多長輩、越來越少小孩，你覺得社區裡哪些東西（像公園、學校、商店）可能需要跟著改變？"
+        },
+        {
+                "emoji": "🏙️",
+                "topic": "City",
+                "lang": "en",
+                "date": "2026-06-20",
+                "title": "More Than Half the World Now Lives in Cities",
+                "summary": "For most of human history, almost everyone lived in the countryside and worked on farms. That has changed. Today, more than half of all people in the world — more than 4.8 billion people — live in cities and towns instead of the countryside.\n\nCities keep growing because they often have more schools, hospitals, and jobs close together. Some cities have grown so large that they are called \"megacities\" — places with more than 10 million people. Tokyo, Delhi, Shanghai, and São Paulo are some examples.\n\nBut fast-growing cities also face challenges. More people means more traffic, more demand for housing, and more pressure on water, electricity, and trash systems. City planners and engineers are always working on new ideas, like better public transportation and more parks, to make crowded cities more comfortable to live in. Scientists predict that by 2050, almost 7 out of 10 people in the world will live in a city.",
+                "source": "UN Population Division",
+                "sourceUrl": "https://population.un.org/wup/",
+                "thinkLabel": "🤔 Think about it:",
+                "thinkQuestion": "If you were a city planner, what's one thing you'd want every growing city to have to make life better for kids?"
+        }
+];
+
+
+    /* ---------------- 渲染新聞區 ---------------- */
+    function renderNews() {
+      const list = document.getElementById('newsList');
+      if (NEWS_PLANET.length === 0) {
+        list.innerHTML = '<div class="empty-state"><div class="big">📭</div>這週還沒有新聞，敬請期待！</div>';
+        return;
+      }
+      list.innerHTML = NEWS_PLANET.map(item => {
+        const langBadge = item.lang === 'en'
+          ? '<span class="lang-badge lang-en">🇬🇧 English</span>'
+          : '<span class="lang-badge lang-zh">🇹🇼 中文</span>';
+        const paragraphs = item.summary.split('\n\n').map(p => `<p>${p}</p>`).join('');
+        return `
+          <article class="news-card">
+            <div class="meta"><span class="emoji">${item.emoji}</span>${item.topic} · ${item.date}</div>
+            <h3>${item.title}</h3>
+            ${paragraphs}
+            <div class="source-row">
+              <div style="display:flex; align-items:center; gap:8px;">
+                ${langBadge}
+                <span>來源：${item.source}</span>
+              </div>
+              <a class="source-link" href="${item.sourceUrl}" target="_blank" rel="noopener">看原文 →</a>
+            </div>
+            <div class="think-box"><span class="think-label">${item.thinkLabel}</span>${item.thinkQuestion}</div>
+          </article>
+        `;
+      }).join('');
+    }
+    renderNews();
+
+    /* ---------------- Tabs ---------------- */
+    const tabNewsBtn = document.getElementById('tabNewsBtn');
+    const tabGameBtn = document.getElementById('tabGameBtn');
+    const panelNews = document.getElementById('panelNews');
+    const panelGame = document.getElementById('panelGame');
+
+    function showTab(which) {
+      const newsActive = which === 'news';
+      tabNewsBtn.classList.toggle('active', newsActive);
+      tabGameBtn.classList.toggle('active', !newsActive);
+      tabNewsBtn.setAttribute('aria-selected', newsActive);
+      tabGameBtn.setAttribute('aria-selected', !newsActive);
+      panelNews.classList.toggle('active', newsActive);
+      panelGame.classList.toggle('active', !newsActive);
+    }
+    tabNewsBtn.addEventListener('click', () => showTab('news'));
+    tabGameBtn.addEventListener('click', () => showTab('game'));
+
+    /* ---------------- 遊戲：天氣現象大偵探（中英混合） ---------------- */
+    const TOPICS = {
+        "school": {
+                "zh": "學校",
+                "en": "School"
+        },
+        "transport": {
+                "zh": "交通",
+                "en": "Transportation"
+        },
+        "city": {
+                "zh": "城市",
+                "en": "City"
+        },
+        "wealth_gap": {
+                "zh": "貧富差距",
+                "en": "Wealth Gap"
+        },
+        "aging": {
+                "zh": "高齡化",
+                "en": "Aging"
+        }
+};
+
+    const ROUNDS = [
+        {
+                "lang": "zh",
+                "key": "school",
+                "text": "學校最近開始試辦每週只上四天課，把空出來的那一天用來讓學生做戶外學習或社團活動。",
+                "fact": "有些國家正在實驗不同的上課方式，想知道怎麼安排時間，才能讓學生學得更好、也比較不會累。"
+        },
+        {
+                "lang": "zh",
+                "key": "transport",
+                "text": "城市最近新開了一條捷運線，讓原本要轉三班公車的路程，現在只要15分鐘就能到達。",
+                "fact": "好的大眾交通工具，可以讓城市裡的人不用每個人都開車，路上也會比較不塞車。"
+        },
+        {
+                "lang": "zh",
+                "key": "city",
+                "text": "這座城市的人口已經超過1000萬人，是全世界數一數二的「巨型城市」，地上跑捷運，地下還有四通八達的商店街。",
+                "fact": "超過1000萬人的城市被稱為「巨型城市」，東京、上海、德里都是其中的例子。"
+        },
+        {
+                "lang": "zh",
+                "key": "wealth_gap",
+                "text": "同一個社區裡，有些家庭住在裝了電梯、有警衛的大樓，有些家庭卻要爬五層樓梯，還要擔心下個月的房租。",
+                "fact": "同一個城市裡，不同家庭的生活條件可能差很多，這就是「貧富差距」，是很多城市都要面對的課題。"
+        },
+        {
+                "lang": "zh",
+                "key": "aging",
+                "text": "社區公園裡，下午時段大多是長輩在散步、打太極拳，學校的新生人數卻一年比一年少。",
+                "fact": "當一個地方的長輩越來越多、小孩越來越少，社區的需求也會跟著改變，比如要更多長照資源。"
+        },
+        {
+                "lang": "en",
+                "key": "school",
+                "text": "Some schools are trying a new four-day school week, using the extra day for outdoor learning and clubs.",
+                "fact": "Different countries are experimenting with school schedules to find out what helps students learn best without feeling too tired."
+        },
+        {
+                "lang": "en",
+                "key": "transport",
+                "text": "A city just opened a new subway line. A trip that used to take three buses now takes only 15 minutes.",
+                "fact": "Good public transportation means fewer people need to drive, which can make a city's roads less crowded."
+        },
+        {
+                "lang": "en",
+                "key": "city",
+                "text": "This city now has more than 10 million people, making it one of the world's biggest 'megacities,' with trains above ground and shopping streets below.",
+                "fact": "Cities with more than 10 million people are called megacities. Tokyo, Shanghai, and Delhi are some well-known examples."
+        },
+        {
+                "lang": "en",
+                "key": "wealth_gap",
+                "text": "In the same neighborhood, some families live in buildings with elevators and security guards, while others worry about paying next month's rent.",
+                "fact": "When some families in the same city have a lot more money than others, it's called a wealth gap — something many cities are trying to address."
+        },
+        {
+                "lang": "en",
+                "key": "aging",
+                "text": "In the afternoon, the park is mostly filled with older people walking and doing tai chi, while the local school has fewer new students every year.",
+                "fact": "When a place has more older residents and fewer children, the community's needs change too, like needing more elder care services."
+        }
+];
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    let order = [];
+    let current = 0;
+    let score = 0;
+
+    function startGame() {
+      order = shuffle(ROUNDS);
+      current = 0;
+      score = 0;
+      document.getElementById('gamePlay').style.display = 'block';
+      document.getElementById('resultScreen').style.display = 'none';
+      renderRound();
+    }
+
+    function renderRound() {
+      const round = order[current];
+      const isEn = round.lang === 'en';
+
+      document.getElementById('roundLangBadge').innerHTML = isEn
+        ? '<span class="lang-badge lang-en">🇬🇧 English</span>'
+        : '<span class="lang-badge lang-zh">🇹🇼 中文</span>';
+
+      document.getElementById('scenarioText').textContent = round.text;
+      document.getElementById('scoreLabel').textContent = `第 ${current + 1} / ${order.length} 題`;
+      document.getElementById('scoreCount').textContent = `⭐ ${score}`;
+      document.getElementById('progressFill').style.width = `${(current / order.length) * 100}%`;
+      document.getElementById('feedbackBox').classList.remove('show');
+      document.getElementById('nextBtn').classList.remove('show');
+
+      const grid = document.getElementById('choiceGrid');
+      grid.innerHTML = '';
+      const optionKeys = shuffle(Object.keys(TOPICS));
+      optionKeys.forEach(key => {
+        const btn = document.createElement('button');
+        btn.className = 'choice-btn';
+        btn.textContent = isEn ? TOPICS[key].en : TOPICS[key].zh;
+        btn.addEventListener('click', () => selectAnswer(btn, key, round, isEn));
+        grid.appendChild(btn);
+      });
+    }
+
+    function selectAnswer(btn, key, round, isEn) {
+      const buttons = document.querySelectorAll('.choice-btn');
+      buttons.forEach(b => b.disabled = true);
+
+      const isCorrect = key === round.key;
+      btn.classList.add(isCorrect ? 'correct' : 'wrong');
+      if (isCorrect) score++;
+      else {
+        const correctLabel = isEn ? TOPICS[round.key].en : TOPICS[round.key].zh;
+        buttons.forEach(b => { if (b.textContent === correctLabel) b.classList.add('correct'); });
+      }
+
+      const fb = document.getElementById('feedbackBox');
+      const correctLabel = isEn ? TOPICS[round.key].en : TOPICS[round.key].zh;
+      const lead = isEn
+        ? (isCorrect ? '✅ Correct!' : `🤔 The answer is "${correctLabel}".`)
+        : (isCorrect ? '✅ 答對了！' : `🤔 正確答案是「${correctLabel}」。`);
+      fb.textContent = lead + ' ' + round.fact;
+      fb.classList.add('show');
+
+      document.getElementById('scoreCount').textContent = `⭐ ${score}`;
+      document.getElementById('nextBtn').classList.add('show');
+    }
+
+    document.getElementById('nextBtn').addEventListener('click', () => {
+      current++;
+      if (current >= order.length) {
+        finishGame();
+      } else {
+        renderRound();
+      }
+    });
+
+    function finishGame() {
+      document.getElementById('progressFill').style.width = '100%';
+      document.getElementById('gamePlay').style.display = 'none';
+      const resultScreen = document.getElementById('resultScreen');
+      resultScreen.style.display = 'block';
+
+      const pct = score / order.length;
+      let emoji, title, desc;
+      if (pct >= 0.9) { emoji = '🏆'; title = '社會觀察大師！'; desc = `你答對了 ${score}/${order.length} 題，超厲害！`; }
+      else if (pct >= 0.6) { emoji = '🌟'; title = '很棒的探險家！'; desc = `你答對了 ${score}/${order.length} 題，再練習一次會更厲害！`; }
+      else { emoji = '🧭'; title = '繼續加油！'; desc = `你答對了 ${score}/${order.length} 題，再玩一次試試看吧！`; }
+
+      document.getElementById('stampEmoji').textContent = emoji;
+      document.getElementById('resultTitle').textContent = title;
+      document.getElementById('resultDesc').textContent = desc;
+
+      try {
+        const best = parseInt(localStorage.getItem('we_society_best') || '0', 10);
+        if (score > best) localStorage.setItem('we_society_best', String(score));
+      } catch (e) { /* localStorage unavailable, ignore */ }
+    }
+
+    document.getElementById('retryBtn').addEventListener('click', startGame);
+    startGame();
+  </script>
+</body>
+</html>

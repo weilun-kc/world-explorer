@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tech 科技 — World Explorer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+  :root { --cat-color: var(--c-tech); --cat-color-soft: var(--c-tech-soft); }
+
+  .lang-badge {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .lang-badge.lang-zh { background: var(--c-planet-soft); color: var(--c-planet); }
+  .lang-badge.lang-en { background: var(--c-tech-soft); color: var(--c-tech); }
+
+  .think-box {
+    margin-top: 14px;
+    padding: 13px 15px;
+    border-radius: 12px;
+    background: #FFF6D6;
+    border: 1.5px dashed #D9B53C;
+    font-size: 14px;
+    line-height: 1.65;
+    color: #6B5B0F;
+  }
+  .think-box .think-label { font-weight: 800; margin-right: 2px; }
+
+  .week-hint {
+    color: #C9D2E6;
+    font-size: 13px;
+    margin: -8px 0 18px;
+    line-height: 1.5;
+  }
+
+  .site-footer {
+    max-width: 920px;
+    margin: 8px auto 0;
+    padding: 18px 20px 32px;
+    text-align: center;
+    color: #6E7894;
+    font-size: 12px;
+    line-height: 1.9;
+    border-top: 1px solid rgba(255,255,255,0.1);
+  }
+  .site-footer p { margin: 2px 0; }
+
+  /* ---- Game-specific styles ---- */
+  .game-wrap {
+    background: var(--atlas-card);
+    border-radius: var(--radius-card);
+    padding: 22px;
+  }
+
+  .game-intro { font-size: 14px; color: #5A5A5A; line-height: 1.6; margin-bottom: 16px; }
+
+  .game-progress {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+    font-weight: 800;
+    font-size: 14px;
+    color: var(--cat-color);
+  }
+
+  .progress-track {
+    flex: 1;
+    height: 10px;
+    background: var(--cat-color-soft);
+    border-radius: 999px;
+    margin: 0 12px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--cat-color);
+    width: 0%;
+    transition: width 0.3s ease;
+  }
+
+  .scenario-box {
+    background: var(--cat-color-soft);
+    border-radius: 16px;
+    padding: 20px;
+    font-size: 17px;
+    line-height: 1.7;
+    color: var(--atlas-ink);
+    margin-bottom: 18px;
+    min-height: 90px;
+    display: flex;
+    align-items: center;
+  }
+
+  .choice-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .choice-btn {
+    padding: 14px 10px;
+    border-radius: 14px;
+    border: 2.5px solid var(--cat-color-soft);
+    background: #fff;
+    font-family: var(--font-body);
+    font-weight: 700;
+    font-size: 15px;
+    cursor: pointer;
+    transition: transform 0.1s ease, border-color 0.15s ease;
+  }
+  .choice-btn:hover:not(:disabled) { border-color: var(--cat-color); transform: translateY(-2px); }
+  .choice-btn:focus-visible { outline: 3px solid var(--cat-color); outline-offset: 2px; }
+  .choice-btn:disabled { cursor: default; }
+
+  .choice-btn.correct { background: var(--cat-color); color: #fff; border-color: var(--cat-color); }
+  .choice-btn.wrong { background: #FBE0E2; border-color: var(--c-decision); color: var(--c-decision); }
+
+  .feedback-box {
+    font-size: 14px;
+    line-height: 1.6;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: #F3F3F3;
+    color: #444;
+    margin-bottom: 14px;
+    display: none;
+  }
+  .feedback-box.show { display: block; animation: fadeIn 0.2s ease; }
+
+  .next-btn {
+    width: 100%;
+    padding: 14px;
+    border-radius: 14px;
+    border: none;
+    background: var(--cat-color);
+    color: #fff;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 16px;
+    cursor: pointer;
+    display: none;
+  }
+  .next-btn.show { display: block; }
+  .next-btn:focus-visible { outline: 3px solid var(--atlas-ink); outline-offset: 2px; }
+
+  .result-screen { text-align: center; padding: 12px 0; }
+  .result-screen .stamp-earned {
+    font-size: 64px;
+    margin-bottom: 12px;
+    animation: popIn 0.4s ease;
+  }
+  @keyframes popIn {
+    0% { transform: scale(0.4) rotate(-15deg); opacity: 0; }
+    100% { transform: scale(1) rotate(0deg); opacity: 1; }
+  }
+  .result-screen h3 { font-family: var(--font-display); font-size: 22px; margin: 0 0 6px; color: var(--atlas-ink); }
+  .result-screen p { color: #666; margin: 0 0 18px; }
+  .retry-btn {
+    padding: 12px 22px;
+    border-radius: 999px;
+    border: 2.5px solid var(--cat-color);
+    background: #fff;
+    color: var(--cat-color);
+    font-weight: 800;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+  <div class="sky">
+    <div class="topbar">
+      <a class="back-link" href="index.html">← 回探險地圖</a>
+    </div>
+
+    <div class="cat-header">
+      <span class="icon">🤖</span>
+      <div>
+        <h1>Tech 科技</h1>
+        <p>AI・機器人・太空・半導體・網路安全</p>
+      </div>
+    </div>
+
+    <div class="tabs" role="tablist">
+      <button class="tab-btn active" id="tabNewsBtn" role="tab" aria-selected="true">📰 本週新聞</button>
+      <button class="tab-btn" id="tabGameBtn" role="tab" aria-selected="false">🎮 遊戲基地</button>
+    </div>
+
+    <p class="week-hint">🗓️ 最後更新：2026-06-29　·　這是這一週收集的新聞，想看哪篇就看哪篇，不用照順序，也不用一次看完！</p>
+
+    <div class="tab-panel active" id="panelNews" role="tabpanel">
+      <div id="newsList">
+        <div class="empty-state"><div class="big">⏳</div>載入新聞中…</div>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="panelGame" role="tabpanel">
+      <div class="game-wrap">
+        <h3 style="font-family:var(--font-display); margin:0 0 6px; color:var(--atlas-ink);">科技小尖兵</h3>
+        <p class="game-intro">看看每個描述，猜猜這跟AI、機器人、太空、半導體，還是網路安全有關？題目有時候是中文，有時候是英文，答對越多，拿到的探險家印章越閃亮！</p>
+
+        <div id="gamePlay">
+          <div class="game-progress">
+            <span id="scoreLabel">第 1 / 10 題</span>
+            <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+            <span id="scoreCount">⭐ 0</span>
+          </div>
+
+          <div id="roundLangBadge" style="margin-bottom:8px;"></div>
+          <div class="scenario-box" id="scenarioText"></div>
+
+          <div class="choice-grid" id="choiceGrid"></div>
+
+          <div class="feedback-box" id="feedbackBox"></div>
+
+          <button class="next-btn" id="nextBtn">下一題 →</button>
+        </div>
+
+        <div class="result-screen" id="resultScreen" style="display:none;">
+          <div class="stamp-earned" id="stampEmoji">🏆</div>
+          <h3 id="resultTitle">太棒了，探險家！</h3>
+          <p id="resultDesc"></p>
+          <button class="retry-btn" id="retryBtn">再玩一次</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <p>🗓️ 本週內容發布：2026-06-29</p>
+    <p>🧭 World Explorer · Built by a parent. Made for curious young explorers.</p>
+  </footer>
+
+  <script>
+    /* ---------------- 新聞資料（內嵌，避免本機開啟時的 CORS 問題） ---------------- */
+    /* 之後「更新新聞」時，我會重新產生這個陣列 */
+    const NEWS_PLANET = [
+        {
+                "emoji": "🔬",
+                "topic": "半導體",
+                "lang": "zh",
+                "date": "2026-04-24",
+                "title": "小小台灣，為什麼是全世界AI的關鍵？",
+                "summary": "你知道嗎？我們每天聽到的「AI人工智慧」，背後幾乎都需要靠台灣做的晶片才能運作。像是輝達（Nvidia）設計的AI晶片，最後都要交給台灣的台積電來實際「做出來」——晶片設計就像畫設計圖，台積電就像是照著設計圖把真正的晶片蓋出來的工廠。\n\n專家統計，全世界大約八成的AI晶片，都是在台灣生產的。因為AI越來越熱門，台積電預估今年(2026年)的營收會成長將近三成，公司也正在美國亞利桑那州蓋新工廠，生產最先進的AI晶片，把生產基地分散到更多地方。\n\n這也是為什麼國際上常常說「台灣是全世界科技供應鏈的關鍵」——因為這座小小的島，撐起了全世界AI發展背後最重要的一塊拼圖。下次當你聽到「台積電」這個名字，可以想想：你現在用的手機、電腦，說不定都裝著台灣做出來的晶片。",
+                "source": "商傳媒",
+                "sourceUrl": "https://sunmedia.tw/news/technology/1776988360-%E5%8F%B0%E7%A9%8D%E9%9B%BB%E6%88%902026%E5%B9%B4%E3%80%8C%E9%9A%B1%E5%BD%A2%E8%B4%8F%E5%AE%B6%E3%80%8D%EF%BC%9AAI%E7%86%B1%E6%BD%AE%E5%8A%A9%E6%94%BB%E7%87%9F%E6%94%B6%E5%B9%B4%E5%A2%9E%E4%B8%89%E6%88%90",
+                "thinkLabel": "🤔 想一想：",
+                "thinkQuestion": "如果全世界的AI晶片大部分都來自台灣這個小小的地方，你覺得這對台灣來說，可能是優點還是要小心的事情？為什麼？"
+        },
+        {
+                "emoji": "🚀",
+                "topic": "Space",
+                "lang": "en",
+                "date": "2026-04-11",
+                "title": "Four Astronauts Just Flew Around the Moon and Back",
+                "summary": "In April 2026, four astronauts went on an amazing journey around the Moon and back. Their names were Reid Wiseman, Victor Glover, Christina Koch, and CSA astronaut Jeremy Hansen. This was NASA's Artemis II mission, and it was the first time humans had traveled this close to the Moon in over 50 years.\n\nThe astronauts traveled inside a spacecraft called Orion. During their ten-day trip, they flew about 695,000 miles — farther than any humans had ever traveled before! They flew around the far side of the Moon, took more than 7,000 photos, and even saw a solar eclipse from space, when the Moon blocked out the Sun.\n\nThis mission was a test flight. It helped NASA learn what astronauts need for longer trips to the Moon in the future. The next mission, Artemis III, is being planned to land astronauts on the Moon's surface again — and for the first time, a woman is expected to walk on the Moon.",
+                "source": "NASA",
+                "sourceUrl": "https://www.nasa.gov/news-release/nasa-welcomes-record-setting-artemis-ii-moonfarers-back-to-earth/",
+                "thinkLabel": "🤔 Think about it:",
+                "thinkQuestion": "If you could ask the Artemis II astronauts one question about their trip around the Moon, what would you ask them?"
+        }
+];
+
+
+    /* ---------------- 渲染新聞區 ---------------- */
+    function renderNews() {
+      const list = document.getElementById('newsList');
+      if (NEWS_PLANET.length === 0) {
+        list.innerHTML = '<div class="empty-state"><div class="big">📭</div>這週還沒有新聞，敬請期待！</div>';
+        return;
+      }
+      list.innerHTML = NEWS_PLANET.map(item => {
+        const langBadge = item.lang === 'en'
+          ? '<span class="lang-badge lang-en">🇬🇧 English</span>'
+          : '<span class="lang-badge lang-zh">🇹🇼 中文</span>';
+        const paragraphs = item.summary.split('\n\n').map(p => `<p>${p}</p>`).join('');
+        return `
+          <article class="news-card">
+            <div class="meta"><span class="emoji">${item.emoji}</span>${item.topic} · ${item.date}</div>
+            <h3>${item.title}</h3>
+            ${paragraphs}
+            <div class="source-row">
+              <div style="display:flex; align-items:center; gap:8px;">
+                ${langBadge}
+                <span>來源：${item.source}</span>
+              </div>
+              <a class="source-link" href="${item.sourceUrl}" target="_blank" rel="noopener">看原文 →</a>
+            </div>
+            <div class="think-box"><span class="think-label">${item.thinkLabel}</span>${item.thinkQuestion}</div>
+          </article>
+        `;
+      }).join('');
+    }
+    renderNews();
+
+    /* ---------------- Tabs ---------------- */
+    const tabNewsBtn = document.getElementById('tabNewsBtn');
+    const tabGameBtn = document.getElementById('tabGameBtn');
+    const panelNews = document.getElementById('panelNews');
+    const panelGame = document.getElementById('panelGame');
+
+    function showTab(which) {
+      const newsActive = which === 'news';
+      tabNewsBtn.classList.toggle('active', newsActive);
+      tabGameBtn.classList.toggle('active', !newsActive);
+      tabNewsBtn.setAttribute('aria-selected', newsActive);
+      tabGameBtn.setAttribute('aria-selected', !newsActive);
+      panelNews.classList.toggle('active', newsActive);
+      panelGame.classList.toggle('active', !newsActive);
+    }
+    tabNewsBtn.addEventListener('click', () => showTab('news'));
+    tabGameBtn.addEventListener('click', () => showTab('game'));
+
+    /* ---------------- 遊戲：天氣現象大偵探（中英混合） ---------------- */
+    const TOPICS = {
+        "ai": {
+                "zh": "AI",
+                "en": "AI"
+        },
+        "robot": {
+                "zh": "機器人",
+                "en": "Robot"
+        },
+        "space": {
+                "zh": "太空",
+                "en": "Space"
+        },
+        "semiconductor": {
+                "zh": "半導體",
+                "en": "Semiconductor"
+        },
+        "cybersecurity": {
+                "zh": "網路安全",
+                "en": "Cybersecurity"
+        }
+};
+
+    const ROUNDS = [
+        {
+                "lang": "zh",
+                "key": "ai",
+                "text": "電腦不需要人類一步一步教它規則，而是看了幾百萬張圖片之後，自己學會怎麼分辨貓跟狗。",
+                "fact": "這種讓電腦自己從大量資料中學習的方法，就是現在很熱門的「AI人工智慧」技術之一。"
+        },
+        {
+                "lang": "zh",
+                "key": "robot",
+                "text": "倉庫裡，一台四輪的機器自己沿著地上的標線移動，把貨架上的箱子搬到正確的出貨區。",
+                "fact": "能夠自己感應環境、完成任務的機器，就是機器人，現在很多倉庫跟工廠都已經在使用。"
+        },
+        {
+                "lang": "zh",
+                "key": "space",
+                "text": "四位太空人坐進太空艙，繞著月球飛行了一圈，又安全回到地球，整個旅程花了十天。",
+                "fact": "探索月球跟外太空的任務，需要非常精密的火箭、太空艙跟長時間的訓練。"
+        },
+        {
+                "lang": "zh",
+                "key": "semiconductor",
+                "text": "一塊指甲大小的晶片裡，竟然塞進了幾十億個比細菌還小的電子開關。",
+                "fact": "這種晶片就是半導體，是手機、電腦、AI伺服器裡最關鍵的零件。"
+        },
+        {
+                "lang": "zh",
+                "key": "cybersecurity",
+                "text": "某家公司發現有人想用假的登入畫面，騙員工輸入密碼，趕緊提醒全公司不要點開那個連結。",
+                "fact": "保護電腦系統跟資料不被壞人入侵或偷走，就是「網路安全」的工作。"
+        },
+        {
+                "lang": "en",
+                "key": "ai",
+                "text": "Instead of being told exact rules, the computer looked at millions of pictures and slowly learned how to tell cats apart from dogs by itself.",
+                "fact": "This way of letting a computer learn patterns from huge amounts of data is one of the key ideas behind AI."
+        },
+        {
+                "lang": "en",
+                "key": "robot",
+                "text": "Inside the warehouse, a four-wheeled machine follows lines on the floor, moving boxes from the shelves to the right area all on its own.",
+                "fact": "A machine that can sense its surroundings and complete tasks on its own is called a robot, and many warehouses use them today."
+        },
+        {
+                "lang": "en",
+                "key": "space",
+                "text": "Four astronauts climbed into a spacecraft, flew all the way around the Moon, and safely returned to Earth after a ten-day trip.",
+                "fact": "Missions to the Moon and beyond need extremely precise rockets, spacecraft, and years of astronaut training."
+        },
+        {
+                "lang": "en",
+                "key": "semiconductor",
+                "text": "Inside a chip smaller than a fingernail, there are billions of tiny switches, each one far smaller than a bacterium.",
+                "fact": "This kind of chip is called a semiconductor, and it's the key part inside phones, computers, and AI servers."
+        },
+        {
+                "lang": "en",
+                "key": "cybersecurity",
+                "text": "A company noticed someone was sending fake login pages to trick employees into typing in their passwords, so they warned everyone not to click the link.",
+                "fact": "Protecting computer systems and data from people trying to break in or steal information is called cybersecurity."
+        }
+];
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    let order = [];
+    let current = 0;
+    let score = 0;
+
+    function startGame() {
+      order = shuffle(ROUNDS);
+      current = 0;
+      score = 0;
+      document.getElementById('gamePlay').style.display = 'block';
+      document.getElementById('resultScreen').style.display = 'none';
+      renderRound();
+    }
+
+    function renderRound() {
+      const round = order[current];
+      const isEn = round.lang === 'en';
+
+      document.getElementById('roundLangBadge').innerHTML = isEn
+        ? '<span class="lang-badge lang-en">🇬🇧 English</span>'
+        : '<span class="lang-badge lang-zh">🇹🇼 中文</span>';
+
+      document.getElementById('scenarioText').textContent = round.text;
+      document.getElementById('scoreLabel').textContent = `第 ${current + 1} / ${order.length} 題`;
+      document.getElementById('scoreCount').textContent = `⭐ ${score}`;
+      document.getElementById('progressFill').style.width = `${(current / order.length) * 100}%`;
+      document.getElementById('feedbackBox').classList.remove('show');
+      document.getElementById('nextBtn').classList.remove('show');
+
+      const grid = document.getElementById('choiceGrid');
+      grid.innerHTML = '';
+      const optionKeys = shuffle(Object.keys(TOPICS));
+      optionKeys.forEach(key => {
+        const btn = document.createElement('button');
+        btn.className = 'choice-btn';
+        btn.textContent = isEn ? TOPICS[key].en : TOPICS[key].zh;
+        btn.addEventListener('click', () => selectAnswer(btn, key, round, isEn));
+        grid.appendChild(btn);
+      });
+    }
+
+    function selectAnswer(btn, key, round, isEn) {
+      const buttons = document.querySelectorAll('.choice-btn');
+      buttons.forEach(b => b.disabled = true);
+
+      const isCorrect = key === round.key;
+      btn.classList.add(isCorrect ? 'correct' : 'wrong');
+      if (isCorrect) score++;
+      else {
+        const correctLabel = isEn ? TOPICS[round.key].en : TOPICS[round.key].zh;
+        buttons.forEach(b => { if (b.textContent === correctLabel) b.classList.add('correct'); });
+      }
+
+      const fb = document.getElementById('feedbackBox');
+      const correctLabel = isEn ? TOPICS[round.key].en : TOPICS[round.key].zh;
+      const lead = isEn
+        ? (isCorrect ? '✅ Correct!' : `🤔 The answer is "${correctLabel}".`)
+        : (isCorrect ? '✅ 答對了！' : `🤔 正確答案是「${correctLabel}」。`);
+      fb.textContent = lead + ' ' + round.fact;
+      fb.classList.add('show');
+
+      document.getElementById('scoreCount').textContent = `⭐ ${score}`;
+      document.getElementById('nextBtn').classList.add('show');
+    }
+
+    document.getElementById('nextBtn').addEventListener('click', () => {
+      current++;
+      if (current >= order.length) {
+        finishGame();
+      } else {
+        renderRound();
+      }
+    });
+
+    function finishGame() {
+      document.getElementById('progressFill').style.width = '100%';
+      document.getElementById('gamePlay').style.display = 'none';
+      const resultScreen = document.getElementById('resultScreen');
+      resultScreen.style.display = 'block';
+
+      const pct = score / order.length;
+      let emoji, title, desc;
+      if (pct >= 0.9) { emoji = '🏆'; title = '科技小天才！'; desc = `你答對了 ${score}/${order.length} 題，超厲害！`; }
+      else if (pct >= 0.6) { emoji = '🌟'; title = '很棒的探險家！'; desc = `你答對了 ${score}/${order.length} 題，再練習一次會更厲害！`; }
+      else { emoji = '🧭'; title = '繼續加油！'; desc = `你答對了 ${score}/${order.length} 題，再玩一次試試看吧！`; }
+
+      document.getElementById('stampEmoji').textContent = emoji;
+      document.getElementById('resultTitle').textContent = title;
+      document.getElementById('resultDesc').textContent = desc;
+
+      try {
+        const best = parseInt(localStorage.getItem('we_tech_best') || '0', 10);
+        if (score > best) localStorage.setItem('we_tech_best', String(score));
+      } catch (e) { /* localStorage unavailable, ignore */ }
+    }
+
+    document.getElementById('retryBtn').addEventListener('click', startGame);
+    startGame();
+  </script>
+</body>
+</html>
